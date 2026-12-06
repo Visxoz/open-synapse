@@ -11,7 +11,7 @@ razer-protocol = { path = "crates/protocol" }
 razer-driver = { path = "crates/driver" }
 log = "0.4.34"
 serde = { version = "1.0.229", features = ["derive"] }
-windows-sys = "0.61.2"
+windows-sys = "0.101.0"
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
