@@ -128,7 +128,7 @@ impl Hid {
     fn caps(&self) -> io::Result<HIDP_CAPS> {
         let mut data = 0;
         // SAFETY: `self.handle` is open and `data` is a valid out pointer.
-        if !unsafe { HidD_GetPreparsedData(self.handle, &mut data) } {
+        if unsafe { HidD_GetPreparsedData(self.handle, &mut data) } == 0 {
             return Err(io::Error::last_os_error());
         }
         let mut caps = HIDP_CAPS::default();
@@ -147,14 +147,22 @@ impl Hid {
     pub fn set_feature(&self, report: &[u8]) -> io::Result<()> {
         // SAFETY: the buffer is valid for reads of its length.
         let ok = unsafe { HidD_SetFeature(self.handle, report.as_ptr().cast(), report.len() as u32) };
-        if ok { Ok(()) } else { Err(io::Error::last_os_error()) }
+        if ok != 0 {
+            Ok(())
+        } else {
+            Err(io::Error::last_os_error())
+        }
     }
 
     /// Reads the feature report whose ID is in `report[0]`.
     pub fn get_feature(&self, report: &mut [u8]) -> io::Result<()> {
         // SAFETY: the buffer is valid for writes of its length.
         let ok = unsafe { HidD_GetFeature(self.handle, report.as_mut_ptr().cast(), report.len() as u32) };
-        if ok { Ok(()) } else { Err(io::Error::last_os_error()) }
+        if ok != 0 {
+            Ok(())
+        } else {
+            Err(io::Error::last_os_error())
+        }
     }
 }
 
